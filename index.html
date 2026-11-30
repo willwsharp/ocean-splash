@@ -892,6 +892,9 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     }
     return loading[k];
   }
+  // the talking voice has its own volume, on top of the main one (.65 sounds clearly softer, about a quarter quieter)
+  const VOICE_VOL = .65;
+  const voiceOut = a => { if (!a.voice) { a.voice = a.createGain(); a.voice.gain.value = VOICE_VOL; a.voice.connect(a.master); } return a.voice; };
   let voiceSrcs = [], voiceToken = 0;
   function stopVoice() {
     voiceToken++;
@@ -910,7 +913,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       if (!buf) continue;
       t = Math.max(t, a.currentTime + .02);
       const s = a.createBufferSource();
-      s.buffer = buf; s.connect(a.master); s.start(t);
+      s.buffer = buf; s.connect(voiceOut(a)); s.start(t);
       voiceSrcs.push(s);
       t += buf.duration + .06;
     }
