@@ -360,12 +360,6 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     <div class="sky" id="splash-sky"><span class="sun"></span><span class="cloud" style="left:12%;top:22%"></span><span class="cloud" style="left:58%;top:40%;scale:.7;animation-duration:70s"></span></div>
     <div id="splash-layer"></div>
     <div class="splash-hint" id="splash-hint">Tap anywhere!</div>
-    <div class="topbar" style="pointer-events:none">
-      <button class="round-btn home-btn" data-hold="1" aria-label="Home, press and hold" style="pointer-events:auto">
-        <svg viewBox="0 0 68 68"><circle cx="34" cy="34" r="32"></circle></svg><span class="emo">🏠</span>
-      </button>
-      <span class="hold-tip">hold</span>
-    </div>
   </section>
 
   <!-- LETTER BUBBLES -->
@@ -867,6 +861,8 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       } catch (e) {}
     });
   }
+  // No menu: Splash is the whole game.
+  queueMicrotask(() => go('splash'));
 
   // ---------- how each creature moves in Splash ----------
   // swim: wanders toward random spots, eases into turns, tilts up/down, tail-beat wiggle
@@ -1116,7 +1112,8 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     const screen = $('#splash'), layer = $('#splash-layer'), hint = $('#splash-hint');
     layer.innerHTML = '';
     hint.style.opacity = '';
-    play('g_splash');
+    // the game opens straight into Splash, before any tap, when the browser won't play sound yet
+    if (ac && ac.state === 'running') play('g_splash');
     preloadCalls();
     // One friend talks at a time: it stays still while it says its name and fact,
     // then swims back and forth for 1 minute before leaving. Tapping a swimmer repeats its fact.
