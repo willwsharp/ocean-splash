@@ -418,6 +418,49 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 </div>
 
 <script src="creatures.js"></script>
+<script src="nosleep.min.js"></script>
+<script>
+// Keep the screen on while he's playing. Starts on the first tap (browsers require one),
+// lets the screen sleep again after 10 minutes with no taps, and comes back on the next tap.
+(function () {
+  const IDLE_MS = 10 * 60 * 1000;
+  // iPad and iPhone: the browser's own wake lock didn't work in home-screen apps until
+  // iPadOS 18.4, so there we also use NoSleep's tiny looping video, which always works.
+  const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let lock = null, video = null, on = false, idle;
+  if (iOS && window.NoSleep) {
+    // NoSleep only uses its video when the browser has no wake lock, so hide it while we build one
+    const d = Object.getOwnPropertyDescriptor(Navigator.prototype, 'wakeLock');
+    try {
+      if (d) delete Navigator.prototype.wakeLock;
+      video = new NoSleep();
+    } catch (e) {} finally { if (d) Object.defineProperty(Navigator.prototype, 'wakeLock', d); }
+  }
+  const native = () => {
+    if (!('wakeLock' in navigator) || lock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(l => {
+      lock = l; l.addEventListener('release', () => { lock = null; });
+    }).catch(() => {});
+  };
+  const wake = () => {
+    clearTimeout(idle);
+    idle = setTimeout(sleep, IDLE_MS);
+    on = true;
+    native();
+    // the video stops when the app goes to the background, so restart it on the next tap
+    const paused = video && (!video.isEnabled || (video.noSleepVideo && video.noSleepVideo.paused));
+    if (paused) { try { const p = video.enable(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  };
+  const sleep = () => {
+    on = false;
+    if (lock) { lock.release().catch(() => {}); lock = null; }
+    if (video && video.isEnabled) video.disable();
+  };
+  ['touchend', 'click'].forEach(ev => document.addEventListener(ev, wake, { capture: true, passive: true }));
+  // the browser drops the wake lock when the app is hidden; take it back when he returns
+  document.addEventListener('visibilitychange', () => { if (on && document.visibilityState === 'visible') native(); });
+})();
+</script>
 <script>
 (function () {
   const $ = s => document.querySelector(s);
@@ -651,7 +694,14 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     walrus: ['walrus', 1], seagull: ['gull', 1], penguin: ['penguin', 1], puffin: ['puffin', 1], duck: ['duck', 1],
     pelican: ['pelican', 1], 'polar bear': ['polarbear', 1], wave: ['waves', 1], ship: ['shiphorn', 1], bubble: ['bubbles', 1],
   };
-  function sample(name, rate = 1, vol = .9) {
+  // Each recording's volume, measured so they all sit about as loud as the talking voice
+  // (the ship horn a bit softer still: it was by far the loudest).
+  const LEVEL = {
+    beardedseal: .6, beluga: .65, bubbles: .77, dolphin: 1, duck: .78, furseal: .56, gull: .9,
+    humpback: .44, orca: 1, pelican: .93, penguin: .67, polarbear: .41, puffin: .83,
+    shiphorn: .17, spermwhale: 1, walrus: .44, waves: .5,
+  };
+  function sample(name, rate = 1, vol = LEVEL[name] ?? .9) {
     const buf = clips['snd_' + name];
     if (!buf) { loadClip('snd_' + name); return 0; }   // not loaded yet: the caller makes a sound instead
     const a = audio(), s = a.createBufferSource(), g = a.createGain();
@@ -1522,7 +1572,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 if ('serviceWorker' in navigator) {
   // Like Sharp Marks and Sharp Lists: check GitHub for a newer version every time the app opens.
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
-    reg.update();
+    reg.update().catch(() => {});   // offline: nothing to check
     // an installed app can stay open in the background for days, so check again when it comes back
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {}));
