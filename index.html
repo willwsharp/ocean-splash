@@ -718,7 +718,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   // It starts with the first tap, sits well under the voice, and dips a little more while a
   // creature talks. The file holds one 58 s loop plus a bit extra; we loop between exact points
   // inside it so the repeat has no gap or click.
-  const MUSIC_LOOP = 16 * 4 * 60 / 66, MUSIC_VOL = .1, MUSIC_DUCK = .05;
+  const MUSIC_LOOP = 16 * 4 * 60 / 66, MUSIC_VOL = .075, MUSIC_DUCK = .04;
   let musicGain = null, musicSrc = null;
   function startMusic() {
     const a = audio(); if (!a || musicSrc) return;
