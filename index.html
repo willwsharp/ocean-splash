@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#dcb672">
+<meta name="theme-color" content="#7fd0ff">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -490,7 +490,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   </section>
 
   <div id="fx"></div>
-  <div id="ver">v27 · Nov 30</div>
+  <div id="ver">v28 · Nov 30</div>
 </div>
 
 <script src="creatures.js"></script>
@@ -1087,6 +1087,11 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   let isNight = Math.random() < .5;
   const outNow = w => !(isNight ? ONLY_DAY.has(w) : ONLY_NIGHT.has(w));
   appEl.classList.toggle('is-night', isNight);
+  // the phone's top bar takes the colour of the sky: light blue by day, deep blue at night
+  const themeMeta = document.querySelector('meta[name="theme-color"]') ||
+    document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
+  const skyBar = () => { themeMeta.content = isNight ? '#0a1438' : '#7fd0ff'; };
+  skyBar();
   requestAnimationFrame(() => requestAnimationFrame(() => appEl.classList.remove('notrans')));
   // The sun (or moon) rises on the left, arcs up across the sky, and reaches the right side just as
   // it's time to set, so where it is shows how much of the day or night is left.
@@ -1111,6 +1116,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     appEl.classList.add('turning');
     appEl.classList.toggle('is-night', isNight);
     clearTimeout(turnEnd); turnEnd = setTimeout(() => appEl.classList.remove('turning'), 31000);
+    setTimeout(skyBar, 15000);   // halfway through the sunset or sunrise
     // a soft chime: notes going down for night, up for morning
     if (ac && ac.state === 'running') sparkle(isNight ? [1568, 1319, 1047, 784] : [784, 1047, 1319, 1568], .3, 0, .05);
     nextPhase();

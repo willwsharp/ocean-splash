@@ -4,10 +4,10 @@
   "description": "Tap the sea to meet ocean animals.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "any",
-  "background_color": "#dcb672",
-  "theme_color": "#dcb672",
+  "background_color": "#7fd0ff",
+  "theme_color": "#7fd0ff",
   "icons": [
     {
       "src": "icons/icon-192.png",
