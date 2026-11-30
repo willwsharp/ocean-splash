@@ -6,7 +6,7 @@ A tap-and-learn ocean game for little kids. Opens straight into the game: tap an
 
 Works in any modern browser, on phones and tablets too. Turn the sound on.
 
-**Install it like an app:** on iPad/iPhone, open the link in Safari, tap Share, then "Add to Home Screen". On Android or desktop Chrome, use "Install app" from the menu. Once installed it works offline and opens full screen.
+**Install it like an app:** on iPad/iPhone, open the link in Safari or Chrome, tap Share, then "Add to Home Screen". On Android or desktop Chrome, use "Install app" from the menu. Once installed it works offline and opens full screen.
 
 Every creature shows up once before any repeat, then a new shuffled round starts.
 
