@@ -173,6 +173,21 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .critter.swim .emo.wig { animation: wiggle .5s ease-in-out; }
 @keyframes talkbob { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 .critter .emo.happy { animation: wiggle .28s ease-in-out 3; }
+/* a bubble blown by a tap while the narrator is talking: it wobbles up to the surface and pops */
+.tapbubble {
+  position: absolute; width: var(--s); aspect-ratio: 1; margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; pointer-events: none; border: 3px solid rgba(255, 255, 255, .75);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .9) 0 11%, rgba(255, 255, 255, .18) 13%, rgba(255, 255, 255, .06) 70%);
+  animation: tbrise var(--d) ease-in forwards;
+}
+@keyframes tbrise {
+  0% { transform: translate(0, 0) scale(.2); opacity: 0; }
+  8% { transform: translate(0, 0) scale(1); opacity: 1; }
+  30% { transform: translate(var(--wx), calc(var(--dy) * .3)) scale(1); }
+  55% { transform: translate(calc(var(--wx) * -1), calc(var(--dy) * .6)) scale(1.05); }
+  90% { transform: translate(var(--wx), var(--dy)) scale(1.1); opacity: 1; }
+  100% { transform: translate(var(--wx), var(--dy)) scale(1.8); opacity: 0; }
+}
 .critter.go { animation: critter-out 1.8s ease-in forwards; }
 @keyframes critter-in {
   0% { transform: translate(-50%, -50%) scale(0); }
@@ -1413,7 +1428,18 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       rip.className = 'ripple'; rip.style.left = x + 'px'; rip.style.top = y + 'px';
       layer.appendChild(rip);
       setTimeout(() => rip.remove(), 750);
-      if (talker) { sfx.bloop(); return; }
+      // the narrator is talking: blow a bubble instead, which floats up to the surface and pops
+      if (talker) {
+        const s = 34 + Math.random() * 30, dy = Math.min(-40, seaY() + 8 - y), d = Math.max(1.4, -dy / 170);
+        const b = document.createElement('span');
+        b.className = 'tapbubble';
+        b.style.cssText = `left:${x}px;top:${y}px;--s:${s}px;--dy:${dy}px;--wx:${(Math.random() < .5 ? -1 : 1) * (8 + Math.random() * 10)}px;--d:${d}s`;
+        layer.appendChild(b);
+        b.addEventListener('animationend', () => b.remove(), { once: true });
+        blub(700 - s * 5, 0, .12, .08);                // a soft blub as it's blown
+        blub(1300 + Math.random() * 400, d * .92, .1, .05);   // and a tiny pop at the top
+        return;
+      }
 
       // tapped a friend that's already swimming: it makes its sound and does a happy wiggle (no talking)
       const hitEl = e.target.closest && e.target.closest('.critter.swim');
