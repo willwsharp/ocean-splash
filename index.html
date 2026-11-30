@@ -650,7 +650,8 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       ac.master = ac.createGain(); ac.master.gain.value = .85; ac.master.connect(ac.destination);
     }
     // iPad can leave sound 'suspended' or 'interrupted' (after the app was in the background)
-    if (ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    // (but never while the app is in the background: it stays quiet there)
+    if (ac.state !== 'running' && document.visibilityState !== 'hidden') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     return ac;
   }
   // iPad Safari only turns sound on when a finger lifts (touchend / click), not when it first
@@ -803,13 +804,12 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
     g.linearRampToValueAtTime(on ? MUSIC_DUCK : MUSIC_VOL, t + (on ? .3 : 1.5));
   }
-  // music stops while the app is in the background, and comes back when it's open again
-  document.addEventListener('visibilitychange', () => {
-    if (!musicGain) return;
-    const g = musicGain.gain, t = ac.currentTime;
-    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(document.visibilityState === 'visible' ? MUSIC_VOL : 0, t + .4);
-  });
+  // All sound (music too) stops while the app is in the background, and comes back when it's open
+  // again. Turning the volume down wasn't enough on phones, which keep playing apps' sound in the
+  // background, so the whole sound system is paused.
+  const hush = () => { if (ac && ac.state === 'running') { try { const p = ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hush(); });
+  window.addEventListener('pagehide', hush);
 
   const preloadCalls = () => new Set(Object.values(SAMPLE_OF).map(v => v[0])).forEach(n => loadClip('snd_' + n));
 
