@@ -309,6 +309,50 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .tcard-fact { margin: 0; font-family: var(--read); font-size: clamp(17px, 2.6vw, 21px); line-height: 1.35; }
 .tcard-x { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; background: rgba(7,42,71,.08); }
 
+/* ---------- night and day: the sun sets into the sea, the moon and stars come out ---------- */
+#app { --turn: 30s; }
+.notrans, .notrans * { transition: none !important; }
+.nightshade {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(10, 26, 80, .5) 0%, rgba(4, 10, 42, .74) 100%);
+  transition: opacity var(--turn) ease-in-out;
+}
+.is-night .nightshade { opacity: 1; }
+.rays { transition: opacity var(--turn) ease-in-out; }
+.is-night .rays { opacity: .2; }
+.sky .nightsky, .sky .dusk, .sky .stars { position: absolute; inset: 0; opacity: 0; }
+.sky .nightsky { background: linear-gradient(180deg, #0a1438 0%, #2a3f7c 100%); transition: opacity var(--turn) ease-in-out; }
+.is-night .sky .nightsky { opacity: 1; }
+.sky .dusk { background: linear-gradient(180deg, rgba(255, 130, 110, .15) 0%, rgba(255, 150, 100, .8) 65%, rgba(255, 205, 120, .95) 100%); }
+.turning .sky .dusk { animation: dusk var(--turn) ease-in-out; }
+@keyframes dusk { 0%, 100% { opacity: 0; } 40%, 60% { opacity: 1; } }
+.sky .stars {
+  background-image:
+    radial-gradient(1.6px 1.6px at 18px 22px, #fff 60%, transparent), radial-gradient(1.2px 1.2px at 64px 48px, #fff 60%, transparent),
+    radial-gradient(2px 2px at 110px 14px, #fffbe0 60%, transparent), radial-gradient(1.2px 1.2px at 150px 62px, #fff 60%, transparent),
+    radial-gradient(1.6px 1.6px at 196px 30px, #fff 60%, transparent), radial-gradient(1px 1px at 236px 76px, #fff 60%, transparent);
+  background-size: 260px 100px;
+  transition: opacity var(--turn) ease-in;
+}
+.is-night .sky .stars { opacity: 1; animation: twinkle 4s ease-in-out infinite alternate; }
+@keyframes twinkle { to { filter: brightness(.6); } }
+.sky .sun { transition: translate var(--turn) ease-in-out, opacity var(--turn) ease-in; }
+.is-night .sky .sun { translate: 0 280%; opacity: 0; }
+.sky .moon {
+  position: absolute; left: 10%; top: 16%; width: clamp(38px, 6vh, 56px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 34% 38%, rgba(0,0,0,.08) 0 12%, transparent 13%), radial-gradient(circle at 62% 64%, rgba(0,0,0,.07) 0 9%, transparent 10%), #fdf6d6;
+  box-shadow: 0 0 24px 6px rgba(253, 246, 214, .45);
+  translate: 0 280%; opacity: 0; transition: translate var(--turn) ease-in-out, opacity var(--turn) ease-out;
+}
+.is-night .sky .moon { translate: 0 0; opacity: 1; }
+.sky .cloud { transition: opacity var(--turn) ease-in-out; }
+.is-night .sky .cloud { opacity: .22; }
+/* at night the bubbles and a few creatures glow, like real ones in the dark sea */
+.amb { transition: border-color var(--turn), box-shadow var(--turn); }
+.is-night .amb { border-color: rgba(150, 255, 235, .75); box-shadow: 0 0 10px rgba(120, 255, 225, .55); }
+.critter[data-glow] .emo { transition: filter 4s; }
+.is-night .critter[data-glow] .emo { filter: drop-shadow(0 0 10px rgba(150, 255, 235, .9)) drop-shadow(0 0 24px rgba(150, 255, 235, .45)); }
+
 /* ---------- confetti ---------- */
 #fx { position: absolute; inset: 0; pointer-events: none; z-index: 9; overflow: hidden; }
 .confetti { position: absolute; left: 50%; top: 45%; font-size: 34px; animation: confetti 1.5s cubic-bezier(.2,.7,.4,1) forwards; }
@@ -326,13 +370,14 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 }
 </style>
 
-<div id="app">
+<div id="app" class="notrans">
   <div class="rays"></div>
   <div class="floor"></div>
   <span class="deco emo" style="left:4%">🪸</span>
   <span class="deco emo" style="left:22%; bottom:2.5vh; font-size:clamp(24px,4vh,40px)">🐚</span>
   <span class="deco emo" style="right:8%">🪸</span>
   <span class="deco emo" style="right:30%; bottom:2vh; font-size:clamp(26px,4.5vh,44px)">🪨</span>
+  <div class="nightshade"></div>
   <div id="amb"></div>
 
   <!-- HOME -->
@@ -366,7 +411,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 
   <!-- SPLASH -->
   <section id="splash" class="screen" hidden>
-    <div class="sky" id="splash-sky"><span class="sun"></span><span class="cloud" style="left:12%;top:22%"></span><span class="cloud" style="left:58%;top:40%;scale:.7;animation-duration:70s"></span></div>
+    <div class="sky" id="splash-sky"><span class="nightsky"></span><span class="dusk"></span><span class="stars"></span><span class="moon"></span><span class="sun"></span><span class="cloud" style="left:12%;top:22%"></span><span class="cloud" style="left:58%;top:40%;scale:.7;animation-duration:70s"></span></div>
     <div id="splash-layer"></div>
     <div class="splash-hint" id="splash-hint">Tap anywhere!</div>
   </section>
@@ -980,6 +1025,33 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       } catch (e) {}
     });
   }
+  // ---------- night and day ----------
+  // The game opens on day or night (coin toss), then slowly turns every 5 to 10 minutes:
+  // a 30 second sunset (or sunrise) as the sun sinks into the sea and the moon comes up.
+  // Some creatures only come out in the day, some only at night; the rest come any time.
+  const ONLY_DAY = new Set(['seagull', 'pelican', 'puffin', 'duck', 'boat', 'ship', 'diver', 'flying fish',
+    'sunfish', 'butterflyfish', 'parrotfish', 'tang', 'sailfish']);
+  const ONLY_NIGHT = new Set(['anglerfish', 'blobfish', 'squid', 'octopus', 'nautilus', 'moray', 'eel',
+    'lobster', 'horseshoe crab', 'krill', 'sea cucumber', 'shrimp']);
+  const GLOW = new Set(['jellyfish', 'anglerfish', 'krill', 'squid']);   // glow in the dark
+  const appEl = $('#app');
+  let isNight = Math.random() < .5;
+  const outNow = w => !(isNight ? ONLY_DAY.has(w) : ONLY_NIGHT.has(w));
+  appEl.classList.toggle('is-night', isNight);
+  requestAnimationFrame(() => requestAnimationFrame(() => appEl.classList.remove('notrans')));
+  let turnEnd;
+  function turnDayNight() {
+    isNight = !isNight;
+    appEl.classList.remove('turning'); void appEl.offsetWidth;
+    appEl.classList.add('turning');
+    appEl.classList.toggle('is-night', isNight);
+    clearTimeout(turnEnd); turnEnd = setTimeout(() => appEl.classList.remove('turning'), 31000);
+    // a soft chime: notes going down for night, up for morning
+    if (ac && ac.state === 'running') sparkle(isNight ? [1568, 1319, 1047, 784] : [784, 1047, 1319, 1568], .3, 0, .05);
+    setTimeout(turnDayNight, (5 + Math.random() * 5) * 60 * 1000);
+  }
+  setTimeout(turnDayNight, (5 + Math.random() * 5) * 60 * 1000);
+
   // No menu: Splash is the whole game.
   queueMicrotask(() => go('splash'));
 
@@ -1251,12 +1323,18 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       const byW = new Map(CREATURES.map(c => [c.w, c]));
       let bag = (save.bag || []).filter(w => byW.has(w));
       const recent = (save.recent || []).filter(w => byW.has(w));
-      if (!bag.length) {
-        const all = CREATURES.map(c => c.w);
-        // picks come off the end, so the recent ones go at the front (picked last)
-        bag = [...shuffle(all.filter(w => recent.includes(w))), ...shuffle(all.filter(w => !recent.includes(w)))];
+      // picks come off the end; skip over any creature that isn't out at this time of day
+      const lastOut = () => { for (let i = bag.length - 1; i >= 0; i--) if (outNow(bag[i])) return i; return -1; };
+      let i = lastOut();
+      if (i < 0) {
+        // everyone out right now has had a turn: start a new round. Creatures still waiting for
+        // their time of day stay at the end of the bag, so they come first once it's their time.
+        // The recent ones go at the front (picked last).
+        const waiting = new Set(bag), rest = CREATURES.map(c => c.w).filter(w => !waiting.has(w));
+        bag = [...shuffle(rest.filter(w => recent.includes(w))), ...shuffle(rest.filter(w => !recent.includes(w))), ...bag];
+        i = lastOut();
       }
-      const w = bag.pop();
+      const w = bag.splice(i, 1)[0];
       save.bag = bag; save.recent = [...recent.filter(r => r !== w), w].slice(-RECENT);
       delete save.lastW; persist();
       return byW.get(w);
@@ -1332,6 +1410,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       const dir = Math.random() < .5 ? -1 : 1;
       const el = document.createElement('div');
       el.className = 'critter talk';
+      if (GLOW.has(c.w)) el.dataset.glow = '1';
       el.innerHTML = `<span class="emo" style="transform:scaleX(${c.still ? 1 : -dir});font-size:calc(clamp(80px, 15vmin, 150px) * ${c.big ? 1.4 : c.small ? .6 : 1})">${c.e}</span><span class="lbl">${c.w}</span>`;
       layer.appendChild(el);
       // keep the creature and its name on screen while it talks; boats and ducks sit on the
