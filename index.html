@@ -490,7 +490,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   </section>
 
   <div id="fx"></div>
-  <div id="ver">v28 · Nov 30</div>
+  <div id="ver">v29 · Nov 30</div>
 </div>
 
 <script src="creatures.js"></script>
@@ -679,6 +679,16 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   };
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev =>
     document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+  // Android phones keep their top and bottom bars around an installed web app, so on a tap the game
+  // asks for true full screen, like a video or a game, which hides both. Switching apps ends full
+  // screen, so the next tap asks again. (iPad and iPhone don't need this: the game already fills them.)
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  const goFull = () => {
+    const el = document.documentElement;
+    if (!ANDROID || document.fullscreenElement || !document.fullscreenEnabled || !el.requestFullscreen) return;
+    try { const p = el.requestFullscreen({ navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  };
+  ['pointerup', 'click'].forEach(ev => document.addEventListener(ev, goFull, { capture: true, passive: true }));
   // coming back to the app (home screen, app switcher) can leave sound paused
   const wake = () => { if (ac && document.visibilityState === 'visible' && ac.state !== 'running') audio(); };
   document.addEventListener('visibilitychange', wake);
