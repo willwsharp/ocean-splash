@@ -526,6 +526,31 @@
       eye(28, 47, 3) + C(44, 44, 1.6, INK, 'opacity=".6"') + smile(12, 58, 20, 2) + cheek(32, 55, 2.6));
   }
 
+  // ---------------- PRETEND ----------------
+  function mermaid() { // swims along flat like a fish: arm reaching ahead, hair streaming back, tail kicking
+    const SKIN = '#ffd3b4', HAIR = '#ef5f3c', HAIR2 = '#ff8a5c', TAIL = '#25b9a0', TAIL2 = '#7fe3cf', TOP = '#9b6ee6';
+    const hairBack = A('rot', 28, 34, 7, 1, .8,
+      P('M24 30 C34 22 50 24 58 30 C64 34 70 32 76 28 C74 38 64 42 54 40 C46 39 40 42 30 44 Z', HAIR) +
+      A('rot', 56, 34, 10, 1, 1.6, P('M54 32 C62 34 70 40 80 38 C74 46 62 46 52 40 Z', HAIR2)));
+    const fluke = A('rot', 80, 55, 20, 1, 1.2,
+      P('M78 55 C84 46 90 40 98 40 C94 48 92 52 90 55 C92 58 94 62 98 70 C90 70 84 64 78 57 Z', TAIL) +
+      `<path d="M84 54 L94 44 M84 56 L94 66" stroke="${TAIL2}" stroke-width="1.6" stroke-linecap="round"/>`);
+    const scales = [[56, 50], [63, 52], [70, 53], [59, 55], [66, 56]].map(([x, y]) =>
+      `<path d="M${x - 2.6} ${y} q2.6 3 5.2 0" stroke="${TAIL2}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`).join('');
+    const tail = A('rot', 48, 52, 7, 1, .4,
+      P('M44 45 C58 43 70 46 81 52 L81 57 C70 60 58 61 44 59 Z', TAIL) + scales +
+      P('M44 45 C40 48 40 56 44 59 L50 59 L50 45 Z', TOP) + fluke);
+    const armBack = A('rot', 36, 50, 10, 1, Math.PI, L(36, 50, 30, 60, SKIN, 4.2) + C(29.5, 61, 2.6, SKIN));
+    const armFront = A('rot', 33, 49, 16, 1, 0, L(33, 49, 15, 57, SKIN, 4.4) + C(13.5, 57.6, 2.8, SKIN));
+    const body = E(40, 51, 10, 6.2, SKIN) + E(38, 50.5, 6.5, 5.6, TOP) + C(36, 48.5, 1.4, '#c8a8ff');
+    const head = C(23, 41, 10.5, SKIN) +
+      P('M12.5 40 C12 28 26 25 33 33 C34 36 33 40 32 42 C29 36 22 33 15 36 Z', HAIR) +   // hair on top of the head
+      C(31, 34, 3.2, '#ffd23a') + C(31, 34, 1.3, '#ff9a3c') +                            // a little flower clip
+      eye(19, 41, 2.7) + cheek(23.5, 46, 2.4) +
+      `<path d="M15.6 46.6 Q17.6 49 19.8 46.8" stroke="#c4473a" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+    return svg(hairBack + armBack + tail + body + head + armFront);
+  }
+
   // ---------------- THE CAST ----------------
   const ART = {
     fish: fish({ c: '#ff9a3c', b: '#ffd27a', f: '#ff7a2f', stripes: [[-.15, .16, 'rgba(255,255,255,.55)'], [.35, .14, 'rgba(255,255,255,.55)']], cheek: true }),
@@ -562,6 +587,7 @@
     'sea dragon': seaDragon(),
     'mantis shrimp': mantisShrimp(),
     'horseshoe crab': horseshoeCrab(),
+    mermaid: mermaid(),
 
     shark: shark({}),
     hammerhead: shark({ c: '#8c9aa8', head: 'hammer' }),
