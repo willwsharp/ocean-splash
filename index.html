@@ -39,9 +39,11 @@
 html, body { height: 100%; }
 html { box-sizing: border-box; overflow: hidden; }
 *, *::before, *::after { box-sizing: inherit; }
+/* behind the game, the colour of the sand, in case a sliver of the page ever shows below it */
+html { background: var(--sand-shade); }
 body {
   margin: 0; overflow: hidden;
-  background: var(--sea-top); color: var(--foam);
+  background: var(--sand-shade); color: var(--foam);
   font-family: var(--display);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
@@ -52,8 +54,10 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .emo svg { display: block; width: 1em; height: 1em; overflow: visible; }
 
 /* ---------- the sea ---------- */
+/* pinned to every edge of the screen, so the sea and sand reach all the way down, even under a
+   phone's home bar where a 100%-tall page can stop short in an installed app */
 #app {
-  position: relative; height: 100%; overflow: hidden;
+  position: fixed; inset: 0; overflow: hidden;
   background: linear-gradient(180deg, var(--sea-top) 0%, var(--sea-mid) 48%, var(--sea-deep) 100%);
 }
 .rays {
@@ -486,7 +490,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   </section>
 
   <div id="fx"></div>
-  <div id="ver">v25 · Nov 30</div>
+  <div id="ver">v26 · Nov 30</div>
 </div>
 
 <script src="creatures.js"></script>
