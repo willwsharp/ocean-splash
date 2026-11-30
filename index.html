@@ -1203,17 +1203,22 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     let talker = null, alive = true, swimmers = [], raf, last = performance.now();
     // Shuffle bag: every creature comes up once before any repeats, then a fresh shuffle starts.
     // The bag is saved, so a reload or closing the app picks up where the cycle left off.
+    // Where one round meets the next, the last RECENT creatures go to the back of the new
+    // shuffle, so nothing seen lately comes straight back (always more than RECENT taps apart).
+    const RECENT = 40;
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const nextFromBag = () => {
       const byW = new Map(CREATURES.map(c => [c.w, c]));
       let bag = (save.bag || []).filter(w => byW.has(w));
+      const recent = (save.recent || []).filter(w => byW.has(w));
       if (!bag.length) {
-        bag = CREATURES.map(c => c.w);
-        for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
-        // don't let a new cycle start with the one that just ended the last cycle
-        if (bag.length > 1 && bag[bag.length - 1] === save.lastW) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+        const all = CREATURES.map(c => c.w);
+        // picks come off the end, so the recent ones go at the front (picked last)
+        bag = [...shuffle(all.filter(w => recent.includes(w))), ...shuffle(all.filter(w => !recent.includes(w)))];
       }
       const w = bag.pop();
-      save.bag = bag; save.lastW = w; persist();
+      save.bag = bag; save.recent = [...recent.filter(r => r !== w), w].slice(-RECENT);
+      delete save.lastW; persist();
       return byW.get(w);
     };
 
