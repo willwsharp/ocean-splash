@@ -535,11 +535,31 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 
   // ---------- sound ----------
   let ac;
+  // Play like a music app, so the iPad's silent mode doesn't mute the game (Safari 16.4+).
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   function audio() {
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
-    if (ac.state === 'suspended') ac.resume();
+    // iPad can leave sound 'suspended' or 'interrupted' (after the app was in the background)
+    if (ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     return ac;
   }
+  // iPad Safari only turns sound on when a finger lifts (touchend / click), not when it first
+  // touches down, so unlock on those too, playing a silent blip the moment we're allowed.
+  const unlockAudio = () => {
+    const a = audio(); if (!a) return;
+    try {
+      const s = a.createBufferSource();
+      s.buffer = a.createBuffer(1, 1, 22050);
+      s.connect(a.destination); s.start(0);
+    } catch (e) {}
+  };
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+  // coming back to the app (home screen, app switcher) can leave sound paused
+  const wake = () => { if (ac && document.visibilityState === 'visible' && ac.state !== 'running') audio(); };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('pageshow', wake);
+  window.addEventListener('focus', wake);
   function tone(f1, f2, dur, type = 'sine', vol = .22, delay = 0) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
@@ -1501,5 +1521,11 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // A fresh version just finished downloading: switch to it right away, unless he's already playing.
+  const hadWorker = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const playing = document.querySelector('#splash-layer .critter');
+    if (hadWorker && !playing) location.reload();
+  });
 }
 </script>
