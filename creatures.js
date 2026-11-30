@@ -565,6 +565,33 @@
     return svg(hairBack + armBack + tail + body + head + armFront);
   }
 
+  function diver() { // a person swimming flat: wetsuit, mask, air tank on the back, flippers kicking, bubbles rising
+    const SUIT = '#20406e', SUIT2 = '#2d5a96', STRIPE = '#ff8a3c', SKIN = '#ffd3b4', TANK = '#f6c33a', FIN = '#ffb21e';
+    const leg = (y2, p) => A('rot', 58, 50, 12, 2, p,
+      L(58, 50, 76, y2, SUIT, 6.5) + C(76, y2, 3.2, SUIT) +
+      A('rot', 77, y2, 14, 2, p + .6, P(`M76 ${y2 - 3.5} L96 ${y2 - 7} Q98 ${y2} 96 ${y2 + 7} L76 ${y2 + 3.5} Z`, FIN) +
+        `<path d="M80 ${y2} L94 ${y2}" stroke="#e08f00" stroke-width="1.3" stroke-linecap="round"/>`));
+    const legs = leg(46, 0) + leg(54, Math.PI);
+    const bub = A('ty', 14, 30, 4, 1.5, 0, C(13, 32, 2.6, 'none', 'stroke="#fff" stroke-width="1.2" opacity=".8"') +
+      C(9, 24, 1.8, 'none', 'stroke="#fff" stroke-width="1.1" opacity=".7"') + C(14, 17, 1.3, 'none', 'stroke="#fff" stroke-width="1" opacity=".6"'));
+    const tank = `<rect x="34" y="31" width="28" height="9" rx="4.5" fill="${TANK}"/>` + `<rect x="31" y="33.5" width="4" height="4" rx="1" fill="#8a96a3"/>` +
+      `<path d="M38 33 L58 33" stroke="#fff3b8" stroke-width="1.5" stroke-linecap="round"/>`;
+    const hose = `<path d="M32 35 C26 34 22 44 18 49" stroke="#3a3f47" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    const body = P('M30 42 C38 38 52 39 62 44 C64 48 62 53 58 55 C48 57 38 56 30 52 Z', SUIT) +
+      P('M34 44 C42 41 52 42 58 45', 'none', `stroke="${STRIPE}" stroke-width="2.4" stroke-linecap="round"`) +
+      `<rect x="44" y="40.5" width="3.5" height="16" rx="1.5" fill="#111a28" opacity=".7"/>`;   // weight belt
+    const armBack = A('rot', 36, 51, 10, 1, Math.PI, L(36, 51, 28, 60, SUIT2, 4.4) + C(27, 61, 2.6, SKIN));
+    const armFront = A('rot', 33, 47, 14, 1, 0, L(33, 47, 15, 55, SUIT2, 4.6) + C(13.5, 55.6, 2.8, SKIN));
+    const head = C(23, 44, 10, SUIT) +                                                       // hood
+      E(18.5, 46, 6.5, 7.5, SKIN) +                                                          // face
+      `<rect x="11" y="38.5" width="15" height="9" rx="4" fill="#bfeaff" stroke="#1d2a3a" stroke-width="1.8"/>` + // mask
+      `<path d="M13 40.5 L17 40.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>` +
+      C(17, 43.3, 2.2, INK) + C(16.3, 42.5, .8, '#fff') +                                     // eye behind the glass
+      C(16, 51.5, 2.6, '#3a3f47') + C(15.4, 51.5, 1.2, '#5b6470') +                         // mouthpiece
+      `<path d="M28 39 Q31 33 27 30" stroke="#1d2a3a" stroke-width="1.6" fill="none"/>`;      // mask strap
+    return svg(bub + legs + armBack + tank + body + hose + head + armFront);
+  }
+
   // ---------------- THE CAST ----------------
   const ART = {
     fish: fish({ c: '#ff9a3c', b: '#ffd27a', f: '#ff7a2f', stripes: [[-.15, .16, 'rgba(255,255,255,.55)'], [.35, .14, 'rgba(255,255,255,.55)']], cheek: true }),
@@ -602,6 +629,7 @@
     'mantis shrimp': mantisShrimp(),
     'horseshoe crab': horseshoeCrab(),
     mermaid: mermaid(),
+    diver: diver(),
 
     shark: shark({}),
     hammerhead: shark({ c: '#8c9aa8', head: 'hammer' }),
