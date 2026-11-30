@@ -172,6 +172,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .critter.swim .lbl { opacity: .8; }
 .critter.swim .emo.wig { animation: wiggle .5s ease-in-out; }
 @keyframes talkbob { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.critter .emo.happy { animation: wiggle .28s ease-in-out 3; }
 .critter.go { animation: critter-out 1.8s ease-in forwards; }
 @keyframes critter-in {
   0% { transform: translate(-50%, -50%) scale(0); }
@@ -1233,7 +1234,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     if (ac && ac.state === 'running') play('g_splash');
     preloadCalls();
     // One friend talks at a time: it stays still while it says its name and fact,
-    // then swims back and forth for 1 minute before leaving. Tapping a swimmer repeats its fact.
+    // then swims back and forth for 1 minute before leaving. Tapping a swimmer plays its sound again.
     const MAX = 30, SWIM_MS = 60 * 1000;
     let talker = null, alive = true, swimmers = [], raf, last = performance.now();
     // Shuffle bag: every creature comes up once before any repeats, then a fresh shuffle starts.
@@ -1311,10 +1312,15 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       setTimeout(() => rip.remove(), 750);
       if (talker) { sfx.bloop(); return; }
 
-      // tapped a friend that's already swimming: it makes its sound and says its fact again
+      // tapped a friend that's already swimming: it makes its sound and does a happy wiggle (no talking)
       const hitEl = e.target.closest && e.target.closest('.critter.swim');
       const hit = hitEl && swimmers.find(s => s.el === hitEl);
-      if (hit) { talk(hit, call(hit.c.w)); return; }
+      if (hit) {
+        call(hit.c.w);
+        hit.emo.classList.remove('happy'); void hit.emo.offsetWidth; hit.emo.classList.add('happy');
+        hit.emo.addEventListener('animationend', () => hit.emo.classList.remove('happy'), { once: true });
+        return;
+      }
 
       // only a safety cap so an old tablet doesn't bog down; oldest leaves first
       if (swimmers.length >= MAX) leave(swimmers[0]);
