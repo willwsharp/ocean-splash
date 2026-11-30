@@ -336,6 +336,8 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 }
 .is-night .sky .stars { opacity: 1; animation: twinkle 4s ease-in-out infinite alternate; }
 @keyframes twinkle { to { filter: brightness(.6); } }
+/* the sun and moon travel left to right across the sky (moved by script); rising and setting is the translate */
+.sky .sun, .sky .moon { right: auto; transform: translateX(-50%); }
 .sky .sun { transition: translate var(--turn) ease-in-out, opacity var(--turn) ease-in; }
 .is-night .sky .sun { translate: 0 280%; opacity: 0; }
 .sky .moon {
@@ -1039,7 +1041,23 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   const outNow = w => !(isNight ? ONLY_DAY.has(w) : ONLY_NIGHT.has(w));
   appEl.classList.toggle('is-night', isNight);
   requestAnimationFrame(() => requestAnimationFrame(() => appEl.classList.remove('notrans')));
+  // The sun (or moon) rises on the left, arcs up across the sky, and reaches the right side just as
+  // it's time to set, so where it is shows how much of the day or night is left.
+  const sunEl = $('#splash-sky .sun'), moonEl = $('#splash-sky .moon');
+  const ARC = Array.from({ length: 13 }, (_, i) => {
+    const p = i / 12;
+    return { left: (5 + p * 88) + '%', top: (60 - 52 * (1 - (2 * p - 1) ** 2)) + '%' };   // low, high, low
+  });
+  const travel = (el, ms) => {
+    if (el._trip) el._trip.cancel();
+    if (el.animate) el._trip = el.animate(ARC, { duration: ms, fill: 'forwards' });
+  };
   let turnEnd;
+  function nextPhase() {
+    const ms = (5 + Math.random() * 5) * 60 * 1000;
+    travel(isNight ? moonEl : sunEl, ms);
+    setTimeout(turnDayNight, ms);
+  }
   function turnDayNight() {
     isNight = !isNight;
     appEl.classList.remove('turning'); void appEl.offsetWidth;
@@ -1048,9 +1066,9 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     clearTimeout(turnEnd); turnEnd = setTimeout(() => appEl.classList.remove('turning'), 31000);
     // a soft chime: notes going down for night, up for morning
     if (ac && ac.state === 'running') sparkle(isNight ? [1568, 1319, 1047, 784] : [784, 1047, 1319, 1568], .3, 0, .05);
-    setTimeout(turnDayNight, (5 + Math.random() * 5) * 60 * 1000);
+    nextPhase();
   }
-  setTimeout(turnDayNight, (5 + Math.random() * 5) * 60 * 1000);
+  nextPhase();
 
   // No menu: Splash is the whole game.
   queueMicrotask(() => go('splash'));
