@@ -807,9 +807,23 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   // All sound (music too) stops while the app is in the background, and comes back when it's open
   // again. Turning the volume down wasn't enough on phones, which keep playing apps' sound in the
   // background, so the whole sound system is paused.
-  const hush = () => { if (ac && ac.state === 'running') { try { const p = ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } };
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hush(); });
+  // The music and the narrator are stopped outright too (not just paused), so nothing can carry on.
+  let musicWasOn = false;
+  const hush = () => {
+    stopVoice();
+    if (musicSrc && musicSrc !== 'loading') {
+      try { musicSrc.stop(); } catch (e) {}
+      try { musicGain.disconnect(); } catch (e) {}
+      musicSrc = null; musicGain = null; musicWasOn = true;
+    }
+    if (ac && ac.state === 'running') { try { const p = ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') hush();
+    else if (musicWasOn) { musicWasOn = false; startMusic(); }   // back again: the music fades back in
+  });
   window.addEventListener('pagehide', hush);
+  window.addEventListener('blur', () => { if (document.visibilityState === 'hidden') hush(); });
 
   const preloadCalls = () => new Set(Object.values(SAMPLE_OF).map(v => v[0])).forEach(n => loadClip('snd_' + n));
 
@@ -1760,10 +1774,15 @@ if ('serviceWorker' in navigator) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {}));
   // A fresh version just finished downloading: switch to it right away, unless he's already playing.
+  // If he is, switch the next time the app goes to the background, where nobody sees the reload.
   const hadWorker = !!navigator.serviceWorker.controller;
+  let updateReady = false;
+  const reload = () => { if (!window.__reloaded) { window.__reloaded = true; location.reload(); } };
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadWorker) return;
     const playing = document.querySelector('#splash-layer .critter');
-    if (hadWorker && !playing && !window.__reloaded) { window.__reloaded = true; location.reload(); }
+    if (!playing || document.visibilityState === 'hidden') reload(); else updateReady = true;
   });
+  document.addEventListener('visibilitychange', () => { if (updateReady && document.visibilityState === 'hidden') reload(); });
 }
 </script>
