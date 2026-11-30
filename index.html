@@ -165,7 +165,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 /* drawn creatures fill less of their box than emoji do: draw them a bit bigger and tuck the name up close */
 .critter .emo svg { width: 1.25em; height: 1.25em; margin: -.2em 0 -.32em; }
 .swimmer .emo svg { width: 1.2em; height: 1.2em; margin: -.1em; }
-.critter .lbl { font-family: var(--read); font-weight: 700; font-size: clamp(30px, 6vmin, 52px); color: var(--foam); text-shadow: 0 3px 0 var(--sea-deep); }
+.critter .lbl { font-family: var(--read); font-weight: 700; font-size: clamp(30px, 6vmin, 52px); color: var(--foam); text-shadow: 0 3px 0 var(--sea-deep); white-space: nowrap; }
 .critter.talk { animation: critter-in .6s ease-out forwards; }
 .critter.talking .emo { animation: talkbob 1.6s ease-in-out .6s infinite; }
 .critter.swim { animation: none; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; }
@@ -358,7 +358,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
       </div>
       <details class="credits">
         <summary>Sound credits</summary>
-        <p id="credits-list">Animal and sea sounds are short clips from recordings on Wikimedia Commons. Public domain / CC0: humpback whale, orca and sperm whale (NOAA), beluga (Fisheries Research Agency, Japan), dolphin (Felix Blume), walrus and polar bear (Zagzav12), herring gull (Sonothèque ADVL), bearded seal (Max Eastley), pebble-beach waves (earthcalling), bubbling water (stephan), ship horn (Tvabutzku1234). Sea lion (New Zealand fur seal): Department of Conservation, CC BY 4.0. Little penguin: Benchill, CC BY 3.0. Great white pelican: Marco Dragonetti, CC BY 4.0. Atlantic puffin: Wikimedia Commons recording W1CDR0001416, CC BY-SA 4.0. Mallard duck: Jonathon Jongsma, CC BY-SA 3.0. Other sounds are made by the game.</p>
+        <p id="credits-list">Animal and sea sounds are short clips from recordings on Wikimedia Commons. Public domain / CC0: humpback whale, orca and sperm whale (NOAA), beluga (Fisheries Research Agency, Japan), dolphin (Felix Blume), walrus and polar bear (Zagzav12), herring gull (Sonothèque ADVL), bearded seal (Max Eastley), bubbling water (stephan), ship horn (Tvabutzku1234). Sea lion (New Zealand fur seal): Department of Conservation, CC BY 4.0. Little penguin: Benchill, CC BY 3.0. Great white pelican: Marco Dragonetti, CC BY 4.0. Atlantic puffin: Wikimedia Commons recording W1CDR0001416, CC BY-SA 4.0. Mallard duck: Jonathon Jongsma, CC BY-SA 3.0. Other sounds are made by the game.</p>
       </details>
     </div>
   </section>
@@ -500,14 +500,14 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     { w: 'mermaid', e: '🧜‍♀️', fact: 'Mermaids are pretend, but they are fun to imagine!' },
     { w: 'boat', e: '⛵', fact: 'A sailboat uses the wind to zoom across the water!', top: true },
     { w: 'ship', e: '🚢', fact: 'Some ships are longer than three soccer fields!', top: true, big: true },
-    { w: 'wave', e: '🌊', fact: 'Wind blowing on the ocean makes the waves!', top: true, slow: true },
     { w: 'bubble', e: '🫧', fact: 'Some whales blow bubbles to help catch fish!' },
     { w: 'kelp', fact: 'Kelp is a seaweed that can grow taller than a house!', floor: true, still: true, big: true },
     { w: 'rock', e: '🪨', fact: 'Little crabs and fish like to hide under rocks.', floor: true, still: true },
     { w: 'pearl', fact: 'A pearl grows inside an oyster shell!', floor: true, still: true },
-    { w: 'gem', e: '💎', fact: 'Pirates loved finding sparkly gems in treasure chests!', floor: true, still: true },
-    { w: 'coin', e: '🪙', fact: 'Divers sometimes find old pirate coins on the ocean floor!', floor: true, still: true },
-    { w: 'anchor', e: '⚓', fact: 'A heavy anchor keeps a boat from floating away.', floor: true, still: true },
+    { w: 'blobfish', fact: 'Blobfish live deep, deep down in the ocean, and they are super squishy!' },
+    { w: 'sea dragon', fact: 'A leafy sea dragon looks just like floating seaweed, so it can hide!' },
+    { w: 'mantis shrimp', fact: 'A mantis shrimp has the fastest punch in the whole ocean!' },
+    { w: 'horseshoe crab', fact: 'Horseshoe crabs were around even before the dinosaurs!', floor: true },
     // ---- the big new batch ----
     { w: 'clownfish', fact: 'Clownfish live safely inside stinging sea anemones!' },
     { w: 'angelfish', fact: 'Angelfish have tall fins that look like wings.' },
@@ -559,10 +559,10 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   const BY = Object.fromEntries(CREATURES.map(c => [c.w, c]));
   // Shortest words first, so spelling gets gradually harder
   const SPELL = [
-    'eel', 'ray', 'gem',
-    'fish', 'crab', 'seal', 'clam', 'duck', 'boat', 'ship', 'rock', 'coin', 'tuna', 'wave', 'kelp',
+    'eel', 'ray',
+    'fish', 'crab', 'seal', 'clam', 'duck', 'boat', 'ship', 'rock', 'tuna', 'kelp',
     'shell', 'shark', 'whale', 'squid', 'coral', 'otter', 'snail', 'diver', 'pearl',
-    'shrimp', 'turtle', 'urchin', 'anchor', 'bubble',
+    'shrimp', 'turtle', 'urchin', 'bubble',
     'dolphin', 'octopus', 'lobster', 'penguin', 'narwhal', 'mermaid',
     'seahorse', 'starfish', 'jellyfish', 'pufferfish'];
   const ALPHA = 'abcdefghijklmnoprstuwy'.split(''); // skip q, v, x, z: rare, easy to confuse at this age
@@ -692,14 +692,14 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     whale: ['humpback', .8], humpback: ['humpback', 1], orca: ['orca', 1], beluga: ['beluga', 1], narwhal: ['beluga', 1.2],
     'sperm whale': ['spermwhale', 1], dolphin: ['dolphin', 1], seal: ['beardedseal', 1], 'sea lion': ['furseal', 1],
     walrus: ['walrus', 1], seagull: ['gull', 1], penguin: ['penguin', 1], puffin: ['puffin', 1], duck: ['duck', 1],
-    pelican: ['pelican', 1], 'polar bear': ['polarbear', 1], wave: ['waves', 1], ship: ['shiphorn', 1], bubble: ['bubbles', 1],
+    pelican: ['pelican', 1], 'polar bear': ['polarbear', 1], ship: ['shiphorn', 1], bubble: ['bubbles', 1],
   };
   // Each recording's volume, measured so they all sit about as loud as the talking voice
   // (the ship horn a bit softer still: it was by far the loudest).
   const LEVEL = {
     beardedseal: .6, beluga: .65, bubbles: .77, dolphin: 1, duck: .78, furseal: .56, gull: .9,
     humpback: .44, orca: 1, pelican: .93, penguin: .67, polarbear: .41, puffin: .83,
-    shiphorn: .17, spermwhale: 1, walrus: .44, waves: .5,
+    shiphorn: .17, spermwhale: 1, walrus: .44,
   };
   function sample(name, rate = 1, vol = LEVEL[name] ?? .9) {
     const buf = clips['snd_' + name];
@@ -769,12 +769,13 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     mermaid: () => (sparkle([523, 659, 784, 1047, 1319, 1568], .06, 0, .12), .6),
     boat: () => (bell(880), bell(880, .35), .7),
     ship: () => (sing([[0, 110], [.9, 108]], { type: 'sawtooth', vol: .12, filter: 400, q: 1, attack: .08 }), sing([[0, 139], [.9, 137]], { type: 'sawtooth', vol: .1, filter: 400, q: 1, attack: .08 }), .9),
-    wave: () => (noise(1.2, 200, 3000, { type: 'lowpass', vol: .3, attack: .6 }), 1.1),
     rock: () => (tone(140, 50, .25, 'sine', .3), noise(.12, 500, 200, { type: 'lowpass', vol: .25, attack: .005 }), .3),
     pearl: () => (bell(1568, 0, .12, .8), .5),
-    gem: () => (sparkle([1760, 2349, 2637, 3520], .06, 0, .1), .4),
-    coin: () => (tone(988, 988, .08, 'square', .08), tone(1319, 1319, .3, 'square', .08, .08), .35),
-    anchor: () => (tone(90, 45, .4, 'sine', .3), [0, .09, .18].forEach(d => { tone(1150, 1100, .12, 'square', .04, d); tone(1730, 1700, .1, 'square', .03, d); }), .45),
+    blobfish: () => (blub(300, 0, .25, .12), blub(230, .2, .25, .14), tone(150, 100, .45, 'sine', .12), .55),
+    'sea dragon': () => (swish(.6, 300, 1400, .15), sparkle([1319, 1568, 1760], .09, .15, .06), .65),
+    'mantis shrimp': () => (noise(.04, 6000, 2500, { type: 'highpass', vol: .55, attack: .001 }), bubbles(5, .25, 700, 1600, .12, .06),
+      noise(.04, 6000, 2500, { type: 'highpass', vol: .5, attack: .001, delay: .38 }), .5),
+    'horseshoe crab': () => (crunch(2), ticks(4, .07, 2600, .25, .25), .55),
   };
   // plays the creature's own sound (a recording if there is one) and returns its length in seconds
   function call(w) {
@@ -977,7 +978,6 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     duck:      { kind: 'float', cruise: 30, rock: 4, paddle: true, hz: 2 },
     boat:      { kind: 'float', cruise: 35, rock: 5 },
     ship:      { kind: 'float', cruise: 18, rock: 2 },
-    wave:      { kind: 'float', cruise: 12, rock: 0, surge: true },
     kelp:      { kind: 'sway', amp: 1 },
     coral:     { kind: 'sway', amp: 0 },
     anemone:   { kind: 'sway', amp: 0 },
@@ -1014,6 +1014,10 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     scallop:   { kind: 'jet', cruise: 90 },
     'hermit crab': { kind: 'walk', cruise: 30 },
     flounder:  { kind: 'crawl', cruise: 10 },
+    blobfish:  { kind: 'swim', cruise: 10,  agility: .5,  wig: 2, hz: .8,  zone: [.6, .95] },
+    'sea dragon': { kind: 'swim', cruise: 12, agility: .6, wig: 1, hz: 1,  hover: true },
+    'mantis shrimp': { kind: 'swim', cruise: 35, agility: 1.8, wig: 3, hz: 4, dart: true, zone: [.55, .95] },
+    'horseshoe crab': { kind: 'walk', cruise: 18 },
     'sea cucumber': { kind: 'crawl', cruise: 3 },
     'sea slug':{ kind: 'crawl', cruise: 5 },
     puffin:    { kind: 'float', cruise: 25, rock: 4, paddle: true, hz: 2 },

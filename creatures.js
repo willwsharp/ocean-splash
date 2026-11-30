@@ -470,6 +470,62 @@
       [[10, 48], [13, 50], [17, 48], [15, 52]].map(([x, y]) => C(x, y, .9, '#7a5040')).join('');
   }
 
+  // ---------------- DEEP-SEA AND ODD ONES ----------------
+  function blobfish() { // squishy pink blob with a big droopy nose
+    return svg(A('rot', 78, 56, 14, 1, 0, P('M76 56 L91 47 Q94 56 91 65 Z', '#e48f9e')) +
+      A('pulse', 48, 54, .035, 1, 0,
+        P('M16 58 C14 40 30 30 48 30 C66 30 80 42 80 56 C80 70 66 77 48 77 C30 77 18 72 16 58 Z', '#f7b5c0') +
+        E(50, 67, 24, 7, '#fbd0d7') + E(56, 40, 14, 6, 'rgba(255,255,255,.25)')) +
+      A('rot', 54, 60, 22, 1.5, .5, E(56, 62, 8, 4, '#ee9fad')) +
+      eye(36, 44, 3.4) + cheek(44, 56, 3.4) +
+      smile(13, 70, 25, 2.4) +
+      A('rot', 26, 52, 6, 1, 1, P('M24 46 C12 46 8 58 12 64 C16 70 28 68 30 58 C31 52 29 48 24 46 Z', '#ef9aaa')));
+  }
+  function seaDragon() { // leafy sea dragon: a little dragon dressed as seaweed
+    const leaf = (x, y, ang, len, col, p) => {
+      const r = ang * Math.PI / 180, tx = x + len * Math.cos(r), ty = y + len * Math.sin(r);
+      const nx = -Math.sin(r) * len * .32, ny = Math.cos(r) * len * .32, mx = (x + tx) / 2, my = (y + ty) / 2;
+      return A('rot', x, y, 14, 1, p, P(`M${N(x)} ${N(y)} Q${N(mx + nx)} ${N(my + ny)} ${N(tx)} ${N(ty)} Q${N(mx - nx)} ${N(my - ny)} ${N(x)} ${N(y)} Z`, col));
+    };
+    const G = '#9cc63c', G2 = '#c9dc5c';
+    const leaves = leaf(40, 30, -110, 16, G, 0) + leaf(50, 44, -70, 18, G2, .6) + leaf(60, 50, -100, 16, G, 1.2) +
+      leaf(46, 50, 110, 18, G, .3) + leaf(58, 60, 80, 20, G2, .9) + leaf(72, 62, 100, 16, G, 1.5) +
+      leaf(80, 70, -30, 14, G2, 2) + leaf(84, 80, 40, 14, G, 2.4) + leaf(34, 32, 160, 12, G2, .2);
+    const tail = A('rot', 74, 64, 10, 1, 0, `<path d="M72 63 C82 68 88 76 86 86 C85 92 78 92 79 86" fill="none" stroke="#f0b440" stroke-width="7" stroke-linecap="round"/>`);
+    return svg(leaves + tail +
+      `<path d="M36 34 C44 42 48 52 60 56 C66 58 70 60 74 64" fill="none" stroke="#f3b43f" stroke-width="13" stroke-linecap="round"/>` +
+      `<path d="M38 38 C46 46 50 52 60 55" fill="none" stroke="#ffd27a" stroke-width="4" stroke-linecap="round"/>` +
+      A('sx', 64, 48, .3, 3, 0, E(66, 48, 4, 7, 'rgba(255,240,200,.7)')) +
+      `<rect x="6" y="30" width="26" height="7" rx="3.5" fill="#f3b43f"/>` + C(34, 32, 9, '#f3b43f') +
+      eye(33, 30, 3.2) + cheek(38, 37, 2.6));
+  }
+  function mantisShrimp() { // rainbow shrimp with stalk eyes and a lightning-fast punch
+    const cols = ['#3fbf6f', '#2fb3a0', '#2f8fd0', '#6a6ae0', '#ff8a3c', '#ff5a5a'];
+    const segs = [[32, 50, 11], [42, 50, 10.5], [52, 51, 10], [62, 52, 9.5], [71, 54, 8.5], [79, 57, 7.5]];
+    const legs = segs.slice(1, 5).map(([x, y], i) => A('rot', x, y + 8, 28, 2, i * 1.1, L(x, y + 8, x - 2, y + 17, '#ff8a3c', 2.2))).join('');
+    const fan = A('rot', 82, 58, 14, 1, 0, P('M82 58 L92 48 L98 58 L92 68 Z', '#ff5a5a') + C(92, 58, 2.2, '#2f8fd0'));
+    const body = segs.map(([x, y, r], i) => E(x, y, r * .8, r, cols[i])).join('') +
+      segs.map(([x, y, r]) => C(x - r * .2, y - r * .45, r * .22, 'rgba(255,255,255,.35)')).join('');
+    const eyes = A('rot', 22, 42, 10, 1, 0,
+      L(21, 42, 15, 28, '#3fbf6f', 3) + L(23, 42, 27, 27, '#3fbf6f', 3) +
+      C(15, 26, 5, '#ffd23a') + C(14.5, 26, 2.4, INK) + C(13.5, 25, 1, '#fff') +
+      C(27, 25, 5, '#ffd23a') + C(26.5, 25, 2.4, INK) + C(25.5, 24, 1, '#fff'));
+    const ant = A('rot', 18, 46, 8, 1, .5, `<path d="M18 46 Q6 38 -2 44" stroke="#ff8a3c" stroke-width="1.6" fill="none"/>` + P('M12 44 L4 40 L6 48 Z', '#ffd23a'));
+    const punch = A('rot', 22, 56, 26, 3, 0, L(22, 56, 12, 64, '#ff5a5a', 4.5) + L(12, 64, 6, 54, '#ff5a5a', 4.5) + C(6, 52, 3.6, '#ff8a3c'));
+    return svg(legs + fan + ant + body + E(23, 49, 10, 9, '#3fbf6f') + eyes + smile(15, 54, 23, 2.5) + cheek(26, 54, 2.6) + punch);
+  }
+  function horseshoeCrab() { // armored dome, spiky back half, and a long pointy tail
+    const legs = [0, 1, 2, 3, 4].map(i => A('rot', 26 + i * 8, 64, 16, 1, i * 1.3, L(26 + i * 8, 62, 23 + i * 8, 72, '#5c4322', 2.6))).join('');
+    const tail = A('rot', 80, 58, 9, 1, 0, P('M78 55 L99 64 L78 61 Z', '#6f5530'));
+    return svg(legs + tail +
+      P('M60 46 L82 50 L82 62 L60 64 Z', '#8a6a3a') +
+      [64, 70, 76].map(x => P(`M${x} 48 l2 -5 l2 5 Z`, '#6f5530')).join('') +
+      P('M8 64 C12 40 32 32 48 33 C58 34 62 40 62 50 L62 64 Z', '#a07a44') +
+      P('M14 60 C18 44 32 38 46 38 C54 38 57 42 57 50', 'none', 'stroke="#c49a5c" stroke-width="3" stroke-linecap="round"') +
+      `<path d="M8 64 L62 64" stroke="#6f5530" stroke-width="3" stroke-linecap="round"/>` +
+      eye(28, 47, 3) + C(44, 44, 1.6, INK, 'opacity=".6"') + smile(12, 58, 20, 2) + cheek(32, 55, 2.6));
+  }
+
   // ---------------- THE CAST ----------------
   const ART = {
     fish: fish({ c: '#ff9a3c', b: '#ffd27a', f: '#ff7a2f', stripes: [[-.15, .16, 'rgba(255,255,255,.55)'], [.35, .14, 'rgba(255,255,255,.55)']], cheek: true }),
@@ -502,6 +558,10 @@
     sunfish: sunfish(),
     anglerfish: angler(),
     flounder: flounder(),
+    blobfish: blobfish(),
+    'sea dragon': seaDragon(),
+    'mantis shrimp': mantisShrimp(),
+    'horseshoe crab': horseshoeCrab(),
 
     shark: shark({}),
     hammerhead: shark({ c: '#8c9aa8', head: 'hammer' }),
