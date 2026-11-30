@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b8fc4">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ocean Splash">
 <title>Ocean Splash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1118,7 +1126,22 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     // One friend talks at a time: it stays still while it says its name and fact,
     // then swims back and forth for 1 minute before leaving. Tapping a swimmer repeats its fact.
     const MAX = 30, SWIM_MS = 60 * 1000;
-    let talker = null, alive = true, lastC = null, swimmers = [], raf, last = performance.now();
+    let talker = null, alive = true, swimmers = [], raf, last = performance.now();
+    // Shuffle bag: every creature comes up once before any repeats, then a fresh shuffle starts.
+    // The bag is saved, so a reload or closing the app picks up where the cycle left off.
+    const nextFromBag = () => {
+      const byW = new Map(CREATURES.map(c => [c.w, c]));
+      let bag = (save.bag || []).filter(w => byW.has(w));
+      if (!bag.length) {
+        bag = CREATURES.map(c => c.w);
+        for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+        // don't let a new cycle start with the one that just ended the last cycle
+        if (bag.length > 1 && bag[bag.length - 1] === save.lastW) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+      }
+      const w = bag.pop();
+      save.bag = bag; save.lastW = w; persist();
+      return byW.get(w);
+    };
 
     const leave = s => {
       swimmers = swimmers.filter(o => o !== s);
@@ -1178,9 +1201,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 
       // only a safety cap so an old tablet doesn't bog down; oldest leaves first
       if (swimmers.length >= MAX) leave(swimmers[0]);
-      let c;
-      do c = CREATURES[Math.floor(Math.random() * CREATURES.length)]; while (c === lastC);
-      lastC = c;
+      const c = nextFromBag();
       const dir = Math.random() < .5 ? -1 : 1;
       const el = document.createElement('div');
       el.className = 'critter talk';
@@ -1475,4 +1496,10 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     return () => { cancelAnimationFrame(raf); card.hidden = true; };
   }
 })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
