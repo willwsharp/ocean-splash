@@ -486,7 +486,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   </section>
 
   <div id="fx"></div>
-  <div id="ver">v24 · Nov 30</div>
+  <div id="ver">v25 · Nov 30</div>
 </div>
 
 <script src="creatures.js"></script>
@@ -764,9 +764,11 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   const hum = (f, dur, vol = .14, delay = 0) => sing([[0, f], [dur, f * .96]], { type: 'triangle', vol, delay, attack: .15, vib: 2, vibHz: 3 });
 
   // Recorded calls: short clips cut from public-domain / CC recordings (see credits on the home screen).
-  // [clip name, playback speed]: a slower speed makes a deeper voice for a bigger animal
+  // [clip name, playback speed, volume (optional)]: a slower speed makes a deeper voice for a bigger animal.
+  // The narwhal borrows the beluga's recording (they're close cousins and sound alike: chirps and whistles),
+  // a little higher and much softer, since sped up it came out shrill and loud.
   const SAMPLE_OF = {
-    whale: ['humpback', .8], humpback: ['humpback', 1], orca: ['orca', 1], beluga: ['beluga', 1], narwhal: ['beluga', 1.2],
+    whale: ['humpback', .8], humpback: ['humpback', 1], orca: ['orca', 1], beluga: ['beluga', 1], narwhal: ['beluga', 1.1, .3],
     'sperm whale': ['spermwhale', 1], dolphin: ['dolphin', 1], seal: ['beardedseal', 1], 'sea lion': ['furseal', 1],
     walrus: ['walrus', 1], seagull: ['gull', 1], penguin: ['penguin', 1], puffin: ['puffin', 1], duck: ['duck', 1],
     pelican: ['pelican', 1], 'polar bear': ['polarbear', 1], ship: ['shiphorn', 1], bubble: ['bubbles', 1],
@@ -906,7 +908,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   function call(w) {
     const rec = SAMPLE_OF[w];
     if (rec) {
-      const d = sample(rec[0], rec[1]);
+      const d = sample(rec[0], rec[1], rec[2] ?? LEVEL[rec[0]] ?? .9);
       if (d) {
         if (w === 'bubble') bubbles(8, .6, 400, 1400, .14);   // extra pops on top of the real bubbling
         return Math.min(d, 2.2);
