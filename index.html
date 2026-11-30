@@ -370,6 +370,14 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .critter[data-glow] .emo { transition: filter 4s; }
 .is-night .critter[data-glow] .emo { filter: drop-shadow(0 0 10px rgba(150, 255, 235, .9)) drop-shadow(0 0 24px rgba(150, 255, 235, .45)); }
 
+/* which version is running: small and see-through in the bottom corner, for grown-ups */
+#ver {
+  position: absolute; z-index: 8; pointer-events: none;
+  right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  font-family: var(--read); font-size: 12px; color: var(--foam); opacity: .55;
+  text-shadow: 0 1px 2px rgba(7, 42, 71, .9);   /* readable on the sand by day and night */
+}
+
 /* ---------- confetti ---------- */
 #fx { position: absolute; inset: 0; pointer-events: none; z-index: 9; overflow: hidden; }
 .confetti { position: absolute; left: 50%; top: 45%; font-size: 34px; animation: confetti 1.5s cubic-bezier(.2,.7,.4,1) forwards; }
@@ -478,6 +486,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   </section>
 
   <div id="fx"></div>
+  <div id="ver">v23 · Nov 30</div>
 </div>
 
 <script src="creatures.js"></script>
