@@ -1031,7 +1031,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     });
   }
   // ---------- night and day ----------
-  // The game opens on day or night (coin toss), then slowly turns every 5 to 10 minutes:
+  // The game opens on day or night (coin toss), then slowly turns every 5 minutes:
   // a 30 second sunset (or sunrise) as the sun sinks into the sea and the moon comes up.
   // Some creatures only come out in the day, some only at night; the rest come any time.
   const ONLY_DAY = new Set(['seagull', 'pelican', 'puffin', 'duck', 'boat', 'ship', 'diver', 'flying fish',
@@ -1057,7 +1057,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   };
   let turnEnd;
   function nextPhase() {
-    const ms = (5 + Math.random() * 5) * 60 * 1000;
+    const ms = 5 * 60 * 1000;   // each day and each night lasts 5 minutes
     travel(isNight ? moonEl : sunEl, ms);
     setTimeout(turnDayNight, ms);
   }
