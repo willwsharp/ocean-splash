@@ -1520,12 +1520,17 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // Like Sharp Marks and Sharp Lists: check GitHub for a newer version every time the app opens.
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.update();
+    // an installed app can stay open in the background for days, so check again when it comes back
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {}));
   // A fresh version just finished downloading: switch to it right away, unless he's already playing.
   const hadWorker = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     const playing = document.querySelector('#splash-layer .critter');
-    if (hadWorker && !playing) location.reload();
+    if (hadWorker && !playing && !window.__reloaded) { window.__reloaded = true; location.reload(); }
   });
 }
 </script>
